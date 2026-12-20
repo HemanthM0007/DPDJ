@@ -5,6 +5,7 @@ pipeline {
     environment {
         REGISTRY = "localhost:5000"
         IMAGE_NAME = "student-demo-app"
+        PYTHON = "C:\\Users\\user\\AppData\\Local\\Programs\\Python\\Python310\\python.exe"
     }
 
     stages {
@@ -18,7 +19,8 @@ pipeline {
         stage('2. Application Build & Test') {
             steps {
                 echo "Verifying Python syntax..."
-                bat 'python -m py_compile app.py'
+                bat '"%PYTHON%" -m py_compile app.py'
+                echo "Python syntax verified successfully!"
             }
         }
 
