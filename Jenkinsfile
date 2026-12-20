@@ -32,56 +32,61 @@ pipeline {
             }
         }
 
-    stage('3. Build & Tag Docker Image') {
-    steps {
-        echo "Building Docker image..."
+        stage('3. Build & Tag Docker Image') {
+            steps {
+                echo "Building Docker image..."
 
-        bat '''
-            set "DOCKER="
+                bat '''
+                    set "DOCKER="
 
-            where docker >nul 2>&1
-            if %errorlevel% equ 0 set "DOCKER=docker"
+                    where docker >nul 2>&1
+                    if %errorlevel% equ 0 set "DOCKER=docker"
 
-            if not defined DOCKER if exist "%ProgramFiles%\\Docker\\Docker\\resources\\bin\\docker.exe" set "DOCKER=%ProgramFiles%\\Docker\\Docker\\resources\\bin\\docker.exe"
+                    if not defined DOCKER if exist "%ProgramFiles%\\Docker\\Docker\\resources\\bin\\docker.exe" set "DOCKER=%ProgramFiles%\\Docker\\Docker\\resources\\bin\\docker.exe"
 
-            if not defined DOCKER if exist "%LOCALAPPDATA%\\Programs\\DockerDesktop\\resources\\bin\\docker.exe" set "DOCKER=%LOCALAPPDATA%\\Programs\\DockerDesktop\\resources\\bin\\docker.exe"
+                    if not defined DOCKER if exist "%LOCALAPPDATA%\\Programs\\DockerDesktop\\resources\\bin\\docker.exe" set "DOCKER=%LOCALAPPDATA%\\Programs\\DockerDesktop\\resources\\bin\\docker.exe"
 
-            if not defined DOCKER (
-                echo ERROR: Docker executable not found
-                exit /b 1
-            )
+                    if not defined DOCKER (
+                        echo ERROR: Docker executable not found
+                        exit /b 1
+                    )
 
-            "%DOCKER%" version
-            if errorlevel 1 exit /b 1
+                    "%DOCKER%" version
+                    if errorlevel 1 exit /b 1
 
-            "%DOCKER%" build -t %REGISTRY%/%IMAGE_NAME%:%BUILD_NUMBER% -t %REGISTRY%/%IMAGE_NAME%:latest .
-        '''
+                    "%DOCKER%" build -t %REGISTRY%/%IMAGE_NAME%:%BUILD_NUMBER% -t %REGISTRY%/%IMAGE_NAME%:latest .
+                '''
+            }
+        }
+
+        stage('4. Push Image to Registry') {
+            steps {
+                echo "Pushing Docker image..."
+
+                bat '''
+                    set "DOCKER="
+
+                    where docker >nul 2>&1
+                    if %errorlevel% equ 0 set "DOCKER=docker"
+
+                    if not defined DOCKER if exist "%ProgramFiles%\\Docker\\Docker\\resources\\bin\\docker.exe" set "DOCKER=%ProgramFiles%\\Docker\\Docker\\resources\\bin\\docker.exe"
+
+                    if not defined DOCKER if exist "%LOCALAPPDATA%\\Programs\\DockerDesktop\\resources\\bin\\docker.exe" set "DOCKER=%LOCALAPPDATA%\\Programs\\DockerDesktop\\resources\\bin\\docker.exe"
+
+                    if not defined DOCKER (
+                        echo ERROR: Docker executable not found
+                        exit /b 1
+                    )
+
+                    "%DOCKER%" push %REGISTRY%/%IMAGE_NAME%:%BUILD_NUMBER%
+                    if errorlevel 1 exit /b 1
+
+                    "%DOCKER%" push %REGISTRY%/%IMAGE_NAME%:latest
+                '''
+            }
+        }
     }
-}
 
-stage('4. Push Image to Registry') {
-    steps {
-        echo "Pushing Docker image..."
-
-        bat '''
-            set "DOCKER="
-
-            where docker >nul 2>&1
-            if %errorlevel% equ 0 set "DOCKER=docker"
-
-            if not defined DOCKER if exist "%ProgramFiles%\\Docker\\Docker\\resources\\bin\\docker.exe" set "DOCKER=%ProgramFiles%\\Docker\\Docker\\resources\\bin\\docker.exe"
-
-            if not defined DOCKER if exist "%LOCALAPPDATA%\\Programs\\DockerDesktop\\resources\\bin\\docker.exe" set "DOCKER=%LOCALAPPDATA%\\Programs\\DockerDesktop\\resources\\bin\\docker.exe"
-
-            if not defined DOCKER exit /b 1
-
-            "%DOCKER%" push %REGISTRY%/%IMAGE_NAME%:%BUILD_NUMBER%
-            if errorlevel 1 exit /b 1
-
-            "%DOCKER%" push %REGISTRY%/%IMAGE_NAME%:latest
-        '''
-    }
-}
     post {
         success {
             echo "Pipeline succeeded! Docker image pushed successfully."
