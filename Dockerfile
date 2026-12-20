@@ -1,12 +1,8 @@
 
-FROM python:3.12-slim
-
-WORKDIR /app
-
-COPY . .
-
-RUN python -m py_compile app.py
-
-EXPOSE 5000
-
-CMD ["python", "app.py"]
+public class Main {
+    public static void main(String[] args) {
+        System.out.println("Student Demo Application");
+        System.out.println("Java application compiled successfully!");
+        System.out.println("Application is running inside Docker.");
+    }
+}
