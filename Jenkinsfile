@@ -17,18 +17,15 @@ pipeline {
 
         stage('2. Application Build & Test') {
             steps {
-                echo "Verifying Python syntax..."
+                echo "Compiling Java application..."
 
-                bat '''
-                    where py >nul 2>&1
-                    if %errorlevel% equ 0 (
-                        py -3 -m py_compile app.py
-                    ) else (
-                        python -m py_compile app.py
-                    )
-                '''
+                bat 'javac Main.java'
 
-                echo "Python syntax verified successfully!"
+                echo "Running Java application..."
+
+                bat 'java Main'
+
+                echo "Java compilation and execution successful!"
             }
         }
 
@@ -89,7 +86,7 @@ pipeline {
 
     post {
         success {
-            echo "Pipeline succeeded! Docker image pushed successfully."
+            echo "Pipeline succeeded! Java Docker image pushed successfully."
         }
 
         failure {
